@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import org.mindquotes.calm.entity.Note
 import org.mindquotes.calm.viewModel.NoteViewModel
 
@@ -55,12 +53,12 @@ fun NoteEditorScreen(
                 actions = {
                     IconButton(onClick = {
                         if (noteId == -1) {
-                            val note = Note(title = title, content = content)
+                            val note = Note(title = title, content = content, timestamp = System.currentTimeMillis())
                             viewModel.addNote(note)
                             Log.d("NoteEditorScreen", "Note added: $title - $content")
                         } else {
                             existingNote?.let {
-                                viewModel.updateNote(it.copy(title = title, content = content))
+                                viewModel.updateNote(it.copy(title = title, content = content, timestamp = System.currentTimeMillis()))
                             }
                         }
                         onSaved()
