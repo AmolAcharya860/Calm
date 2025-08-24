@@ -41,13 +41,14 @@ fun AppNavigation(authViewModel : AuthViewModel = viewModel()) {
         composable("splash") { SplashScreen(authViewModel) }
         composable("login") { LoginScreen(onLoginSuccess = { authViewModel.setLogin() }) }
         composable("home") { HomeScreen(navController) }
-        composable("profile") { ProfileScreen(navController) }
+        composable("profile") { ProfileScreen() }
         composable("noteScreen") { NotesScreen(
             viewModel = noteViewModel,
             onAddNote = { navController.navigate("editor/-1") },
             onEditNote = { noteId ->
                 navController.navigate("editor/$noteId")
-            }
+            },
+            navController = navController
         ) }
         composable("editor") { NoteEditorScreen(noteViewModel, null, onSaved = { navController.popBackStack() }) }
         composable("editor/{noteId}") { backStackEntry ->

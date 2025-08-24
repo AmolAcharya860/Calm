@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
+import coil.compose.rememberAsyncImagePainter
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,7 +27,8 @@ fun Toolbar(
     modifier: Modifier = Modifier,
     onNavClick: () -> Unit = {},
     onLayoutSwitch: () -> Unit = {},
-    layoutIcon: ImageVector = Icons.Default.ViewModule, // dynamic icon
+    layoutIcon: ImageVector = Icons.Default.ViewModule,
+    profileImageUrl: String?,
     onProfileClick: () -> Unit = {}
 ) {
     TopAppBar(
@@ -36,7 +37,7 @@ fun Toolbar(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         title = {
-            Box(modifier = Modifier.fillMaxWidth().padding(4.dp)) { // ensures TextField fills width
+            Box(modifier = Modifier.fillMaxWidth().padding(4.dp)) {
                 TextField(
                     value = "",
                     onValueChange = {},
@@ -69,13 +70,17 @@ fun Toolbar(
                 Icon(layoutIcon, contentDescription = "Switch layout")
             }
             IconButton(onClick = onProfileClick) {
-                Image(
-                    painter = painterResource(id = org.mindquotes.calm.R.drawable.outline_account_circle_24),
-                    contentDescription = "Profile",
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                )
+                if (profileImageUrl != null) {
+                    // Load profile image from URL if available
+                    Image(
+                        painter = rememberAsyncImagePainter(profileImageUrl),
+                        contentDescription = "Profile",
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                    )
+                    return@IconButton
+                }
             }
         }
     )

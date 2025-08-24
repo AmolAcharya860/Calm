@@ -1,5 +1,6 @@
 package org.mindquotes.calm.screens
 
+import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -12,8 +13,10 @@ import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import org.mindquotes.calm.components.GridItem
 import org.mindquotes.calm.components.ListItem
 import org.mindquotes.calm.components.Toolbar
@@ -23,17 +26,24 @@ import org.mindquotes.calm.viewModel.NoteViewModel
 fun NotesScreen(
     onAddNote: () -> Unit,
     onEditNote: (Int) -> Unit,
-    viewModel: NoteViewModel
+    viewModel: NoteViewModel,
+    navController: NavController
 ) {
     val notes by viewModel.notes.collectAsState()
     var isGrid by remember { mutableStateOf(true) }
+    val context = LocalContext.current
+    val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+    val profileUrl = prefs.getString("profile_url", null)
 
     Scaffold(
         Modifier.padding(18.dp),
         topBar = {Toolbar(
             onLayoutSwitch = {isGrid =!isGrid},
-            layoutIcon = if (isGrid) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView // change icon
-
+            layoutIcon = if (isGrid) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
+            profileImageUrl = profileUrl,
+            onProfileClick = {
+                navController.navigate("profile")
+            }
         )},
         floatingActionButton = {
             FloatingActionButton(onClick = onAddNote) {

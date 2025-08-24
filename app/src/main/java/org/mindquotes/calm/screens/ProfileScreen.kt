@@ -1,5 +1,6 @@
 package org.mindquotes.calm.screens
 
+import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -9,19 +10,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
 import org.mindquotes.calm.R
 import org.mindquotes.calm.components.Toolbar
 
 @Composable
 fun ProfileScreen(
-    navController: NavController,         // callback for back button
 ) {
+    val context = LocalContext.current
+    val prefs = context.getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+    val profileUrl = prefs.getString("profile_url", null)
+    val email = prefs.getString("email", null)
+    val name = prefs.getString("name", null)
     Scaffold(
         topBar = {
-            Toolbar()
+            Toolbar(
+                profileImageUrl = profileUrl
+            )
         }
     ) { innerPadding ->
         Column(
@@ -33,7 +42,7 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.ic_launcher_background),
+                painter = rememberAsyncImagePainter(profileUrl),
                 contentDescription = "Profile Picture",
                 modifier = Modifier
                     .size(100.dp)
@@ -44,12 +53,12 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "John Doe",
+                text = name.toString(),
                 style = MaterialTheme.typography.headlineMedium
             )
 
             Text(
-                text = "john.doe@example.com",
+                text = email.toString(),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
