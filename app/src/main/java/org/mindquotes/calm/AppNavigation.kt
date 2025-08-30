@@ -1,13 +1,19 @@
 package org.mindquotes.calm
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import org.mindquotes.calm.screens.HomeScreen
 import org.mindquotes.calm.screens.LoginScreen
 import org.mindquotes.calm.screens.NoteEditorScreen
@@ -20,43 +26,65 @@ import org.mindquotes.calm.viewModel.NoteViewModel
 @Composable
 fun AppNavigation(authViewModel : AuthViewModel = viewModel()) {
     val navController = rememberNavController()
-    val authState by authViewModel.authState.collectAsState()
     val noteViewModel: NoteViewModel = viewModel()
 
-    LaunchedEffect(authState) {
-        when(authState) {
-            AuthState.LOADING -> navController.navigate("splash") {
-                popUpTo(0)
-            }
-            AuthState.LOGGED_OUT -> navController.navigate("login") {
-                popUpTo(0)
-            }
-            AuthState.LOGGED_IN -> navController.navigate("noteScreen") {
-                popUpTo(0)
-            }
-        }
-    }
 
     NavHost(navController = navController, startDestination = "splash") {
-        composable("splash") { SplashScreen(authViewModel) }
-        composable("login") { LoginScreen(onLoginSuccess = { authViewModel.setLogin() }) }
+        composable("splash") {
+            SplashScreen(
+                onTimeout = { isLoggedIn ->
+                    if (isLoggedIn) {
+                        navController.navigate("noteScreen") {
+                            popUpTo("splash") { inclusive = true }
+                        }
+                    } else {
+                        navController.navigate("login") {
+                            popUpTo("splash") { inclusive = true }
+                        }
+                    }
+                }
+            )
+        }
+        composable("login") {
+            LoginScreen(
+                onLoginSuccess = {
+                    authViewModel.setLogin()
+                    navController.navigate("noteScreen") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
+        }
         composable("home") { HomeScreen(navController) }
-        composable("profile") { ProfileScreen() }
-        composable("noteScreen") { NotesScreen(
-            viewModel = noteViewModel,
-            onAddNote = { navController.navigate("editor/-1") },
-            onEditNote = { noteId ->
-                navController.navigate("editor/$noteId")
-            },
-            navController = navController
-        ) }
-        composable("editor") { NoteEditorScreen(noteViewModel, null, onSaved = { navController.popBackStack() }) }
-        composable("editor/{noteId}") { backStackEntry ->
-            val noteId = backStackEntry.arguments?.getString("noteId")?.toIntOrNull()
+        composable("profile") { ProfileScreen(navController, onBackClick = { navController.popBackStack() }) }
+        composable("noteScreen") {
+            NotesScreen(
+                viewModel = noteViewModel,
+                onAddNote = { navController.navigate("editor/-1/${Color.White.toArgb()}") },
+                onEditNote = { noteId, noteColor ->
+                    navController.navigate("editor/$noteId/${noteColor.toArgb()}")
+                },
+                navController = navController
+            )
+        }
+        composable("editor") { NoteEditorScreen(noteViewModel, null, onSaved = { navController.popBackStack() }, noteColorArgb = Color.White.toArgb(), ) }
+
+        // Editor Screen with optional arguments
+        composable(
+            route = "editor/{noteId}/{noteColor}",
+            arguments = listOf(
+                navArgument("noteId") { type = NavType.IntType; defaultValue = -1 },
+                navArgument("noteColor") { type = NavType.IntType; defaultValue = Color.White.toArgb() }
+            )
+        ) { backStackEntry ->
+            val noteId = backStackEntry.arguments?.getInt("noteId") ?: -1
+            val noteColorArgb = backStackEntry.arguments?.getInt("noteColor") ?: Color.White.toArgb()
+
             NoteEditorScreen(
                 noteId = noteId,
                 viewModel = noteViewModel,
-                onSaved = { navController.popBackStack() }
+                onSaved = { navController.popBackStack() },
+                noteColorArgb = noteColorArgb
             )
         }
     }

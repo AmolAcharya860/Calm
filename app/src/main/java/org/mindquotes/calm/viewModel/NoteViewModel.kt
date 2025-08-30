@@ -30,4 +30,8 @@ class NoteViewModel(private val repository: NoteRepository) : ViewModel() {
             repository.updateNote(note)
         }
     }
+
+    fun restoreNotes() = viewModelScope.launch {
+        repository.restoreNotesFromDrive()
+    }
 }

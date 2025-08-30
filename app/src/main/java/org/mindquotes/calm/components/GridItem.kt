@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import org.mindquotes.calm.utils.formatTimestamp
 
@@ -23,11 +24,12 @@ fun GridItem(
     title: String,
     description: String,
     timestamp: Long,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    color: Int = Color.White.toArgb()
 ) {
     Box(
         modifier = Modifier
-            .background(Color.LightGray, RoundedCornerShape(12.dp))
+            .background(Color(color), RoundedCornerShape(12.dp))
             .padding(8.dp)
             .clickable { onClick() }
             .fillMaxWidth()

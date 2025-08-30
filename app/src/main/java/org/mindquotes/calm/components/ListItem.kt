@@ -1,5 +1,6 @@
 package org.mindquotes.calm.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import org.mindquotes.calm.utils.formatTimestamp
 
@@ -22,7 +25,8 @@ fun ListItem(
     title: String,
     description: String,
     timestamp: Long,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    color: Int = Color.White.toArgb()
 ) {
     Card (
         modifier = Modifier
@@ -33,6 +37,7 @@ fun ListItem(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(color))
                 .padding(8.dp),
         ) {
             Column {
@@ -55,7 +60,6 @@ fun ListItem(
                     Text(
                         text = formatTimestamp(timestamp),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

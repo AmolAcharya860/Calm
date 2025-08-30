@@ -9,12 +9,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.ViewList
+import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import org.mindquotes.calm.components.GridItem
@@ -25,7 +25,7 @@ import org.mindquotes.calm.viewModel.NoteViewModel
 @Composable
 fun NotesScreen(
     onAddNote: () -> Unit,
-    onEditNote: (Int) -> Unit,
+    onEditNote: (Int, Color) -> Unit,
     viewModel: NoteViewModel,
     navController: NavController
 ) {
@@ -36,10 +36,11 @@ fun NotesScreen(
     val profileUrl = prefs.getString("profile_url", null)
 
     Scaffold(
-        Modifier.padding(18.dp),
+        Modifier.padding(8.dp),
         topBar = {Toolbar(
             onLayoutSwitch = {isGrid =!isGrid},
             layoutIcon = if (isGrid) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
+            sortIcon = Icons.Default.Sort,
             profileImageUrl = profileUrl,
             onProfileClick = {
                 navController.navigate("profile")
@@ -50,17 +51,12 @@ fun NotesScreen(
                 Icon(Icons.Default.Add, contentDescription = "Add Note")
             }
         }
-    ) { scaffoldPadding ->
+    ) { innerPadding ->
             if (isGrid) {
                 LazyVerticalStaggeredGrid(
                 columns = StaggeredGridCells.Fixed(2),
                 modifier = Modifier
-                    .padding(
-                        start = scaffoldPadding.calculateStartPadding(LayoutDirection.Ltr),
-                        top = scaffoldPadding.calculateTopPadding(),
-                        end = scaffoldPadding.calculateEndPadding(LayoutDirection.Ltr),
-                        bottom = scaffoldPadding.calculateBottomPadding()
-                    )
+                    .padding(innerPadding)
                     .systemBarsPadding()
                     .fillMaxSize(),
                 contentPadding = PaddingValues(8.dp),
@@ -73,14 +69,15 @@ fun NotesScreen(
                             title = note.title,
                             description = note.content,
                             timestamp = note.timestamp,
-                            onClick = { onEditNote(note.id) }
+                            color = note.color,
+                            onClick = { onEditNote(note.id, Color(note.color)) }
                         )
                     }
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier
-                        .padding(scaffoldPadding)
+                        .padding(innerPadding)
                         .systemBarsPadding()
                         .fillMaxSize(),
                     contentPadding = PaddingValues(8.dp),
@@ -91,12 +88,11 @@ fun NotesScreen(
                             title = note.title,
                             description = note.content,
                             timestamp = note.timestamp,
-                            onClick = { onEditNote(note.id) }
+                            color = note.color,
+                            onClick = { onEditNote(note.id, Color(note.color)) }
                         )
                     }
                 }
-
-
             }
     }
 }

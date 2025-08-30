@@ -40,6 +40,19 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/NOTICE",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE.txt",
+                "META-INF/ASL2.0"
+            )
+        }
+    }
 }
 
 dependencies {
@@ -61,6 +74,13 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.coil.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation("com.google.apis:google-api-services-drive:v3-rev197-1.25.0"){
+        exclude(group = "org.apache.httpcomponents")
+    }
+    implementation(libs.google.http.client.android) // 🔑 this one gives you AndroidHttp
+
+    implementation("com.google.http-client:google-http-client-gson:1.43.3")
+    implementation("com.google.api-client:google-api-client-android:1.34.0")
 
 
 
